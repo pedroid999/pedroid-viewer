@@ -41,6 +41,21 @@ The in-app picker keeps working, but it does not cover double-click. Fallback op
 - Remove the app (`chrome://apps` → right-click → Remove) and reinstall it from `http://127.0.0.1:8000`, then repeat **Open With**: file handlers are registered at install time.
 - A local launcher: a tiny native wrapper (for example a Tauri app) registered as the `.md` handler that loads the same page. It is not part of the MVP.
 
+## Structure a prompt
+
+Open the **Prompt** tab, write or paste a draft and press **Estructurar prompt**. Only the draft is sent, only on that click; the open document never leaves the browser. The result is editable Markdown with objective, context, constraints, deliverables, acceptance criteria and open questions, ready to copy.
+
+Configure the server in `.env` (never in the frontend or the repository):
+
+```ini
+NAN_API_KEY=...
+NAN_MODEL=...
+# optional, seconds
+NAN_TIMEOUT=60
+```
+
+Drafts are limited to 20,000 characters. Tests fake NaN, so `cargo test` never spends quota.
+
 ## Checks
 
 ```sh

@@ -2,6 +2,7 @@ import { Head } from '@inertiajs/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import MarkdownView from '@/components/MarkdownView';
+import PromptStructurer from '@/components/PromptStructurer';
 import ThemeToggle from '@/components/ThemeToggle';
 import {
     canSaveInPlace,
@@ -14,6 +15,7 @@ import {
 import { useTheme } from '@/theme';
 
 type Mode = 'read' | 'edit';
+type View = 'document' | 'prompt';
 type Notice = { tone: 'info' | 'error'; text: string } | null;
 
 export default function Viewer() {
@@ -21,6 +23,7 @@ export default function Viewer() {
     const [file, setFile] = useState<MarkdownFile | null>(null);
     const [draft, setDraft] = useState('');
     const [mode, setMode] = useState<Mode>('read');
+    const [view, setView] = useState<View>('document');
     const [saving, setSaving] = useState(false);
     const [notice, setNotice] = useState<Notice>(null);
     const fallbackInput = useRef<HTMLInputElement>(null);
@@ -31,6 +34,7 @@ export default function Viewer() {
         setFile(opened);
         setDraft(opened.text);
         setMode('read');
+        setView('document');
         setNotice(
             opened.handle
                 ? null
@@ -101,10 +105,10 @@ export default function Viewer() {
             if (key === 'o') {
                 event.preventDefault();
                 void open();
-            } else if (key === 's' && file) {
+            } else if (key === 's' && file && view === 'document') {
                 event.preventDefault();
                 void save();
-            } else if (key === 'e' && file) {
+            } else if (key === 'e' && file && view === 'document') {
                 event.preventDefault();
                 setMode((current) => (current === 'read' ? 'edit' : 'read'));
             }
@@ -113,7 +117,7 @@ export default function Viewer() {
         window.addEventListener('keydown', onKeyDown);
 
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [open, save, file]);
+    }, [open, save, file, view]);
 
     useEffect(() => {
         if (!dirty) {
@@ -142,6 +146,25 @@ export default function Viewer() {
 
             <div className="flex min-h-screen flex-col">
                 <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-stone-200 bg-stone-50/90 px-4 py-2 backdrop-blur dark:border-stone-800 dark:bg-stone-900/90">
+                    <div role="tablist" aria-label="Sección" className="flex items-center gap-1">
+                        <ToolbarButton
+                            role="tab"
+                            aria-selected={view === 'document'}
+                            active={view === 'document'}
+                            onClick={() => setView('document')}
+                        >
+                            Documento
+                        </ToolbarButton>
+                        <ToolbarButton
+                            role="tab"
+                            aria-selected={view === 'prompt'}
+                            active={view === 'prompt'}
+                            onClick={() => setView('prompt')}
+                        >
+                            Prompt
+                        </ToolbarButton>
+                    </div>
+
                     <p className="min-w-0 flex-1 truncate text-sm font-medium" title={file?.name}>
                         {file ? (
                             <>
@@ -155,7 +178,7 @@ export default function Viewer() {
                         )}
                     </p>
 
-                    {file && (
+                    {file && view === 'document' && (
                         <div className="flex items-center gap-1">
                             <ToolbarButton active={mode === 'read'} onClick={() => setMode('read')} title="Leer (⌘E)">
                                 Leer
@@ -194,7 +217,11 @@ export default function Viewer() {
                     </div>
                 )}
 
-                <main className="flex flex-1 flex-col">
+                <div className={view === 'prompt' ? 'flex flex-1 flex-col' : 'hidden'}>
+                    <PromptStructurer />
+                </div>
+
+                <main className={view === 'document' ? 'flex flex-1 flex-col' : 'hidden'}>
                     {!file && <EmptyState onOpen={() => void open()} />}
 
                     {file && mode === 'read' && <MarkdownView source={draft} className="w-full px-6 py-10" />}

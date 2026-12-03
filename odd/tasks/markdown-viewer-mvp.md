@@ -26,7 +26,7 @@ Assumptions: reuse the skeleton's React + Inertia + Tailwind frontend (it exists
 | --- | --- | --- | --- | --- |
 | T0 | S0 | inline | done — native discovery confirmed (7 skills listed by Claude Code after symlinks) | `d964314` |
 | T1 | S1–S6 | inline | done in code; Finder/«Abrir con»/save-in-place pending on user's Mac | RED→GREEN `tests/viewer.rs` (2) |
-| T2 | S7–S10 | inline | pending | — |
+| T2 | S7–S10 | inline | done in code; real NaN call pending (needs user's key) | RED (6×404) → GREEN `tests/prompt_structures.rs` (6) |
 | T3 | S3, S11 | inline | pending (needs user's Mac) | — |
 
 ## Log
@@ -36,3 +36,5 @@ Assumptions: reuse the skeleton's React + Inertia + Tailwind frontend (it exists
 - **L3:** Repo had no git → `git init`, baseline `0a11ab3`, symlinks `d964314`, branch `feat/markdown-viewer-mvp`. RDD: on (default).
 - **L4:** T1 GREEN: `cargo test` 3 passed, clippy clean, `npm run check`/`types:check`/`build` pass. Browser check (Chrome, http://127.0.0.1:8000, in-app file input): reading view renders headings/GFM table/code/quote/tasks; `<script>` not executed, `javascript:` link stripped, external links `_blank`; theme toggle persists `pedroid:theme`; edit split view + live preview + dirty marker; SW active. Not verified here: install, Finder «Abrir con», double click, write permission prompt, save in place (need native macOS dialogs).
 - **L5:** Skeleton uses `SESSION_DRIVER=database` → page 500 without DB. Docs: `cookie` driver needs no storage. Editing `.env`/`.env.example` was blocked for the agent → server started with `SESSION_DRIVER=cookie` in the process env; user must set it in `.env`.
+- **L6:** T1 commit `b3ada4d`; RDD assess: risk medium, review_due false (`under_budget`) → pending in slice.
+- **L7:** T2 RED: 6 tests failed with 404. GREEN: `cargo test` 9 passed; clippy clean; `npm run check`/`types:check`/`build` pass. Endpoint `POST /prompt-structures` (web group, CSRF), `Draft { draft: required, max_length(20000) }`, config `Nan` section without `Debug` (key never formatted), errors → 503 not configured / 504 unreachable / 502 status or bad body, each with a Spanish message; draft kept client-side (state + localStorage). Browser: blank draft → client message; same-origin fetch with CSRF meta → 422 from server, NaN not called. No real NaN call made (no quota spent).
