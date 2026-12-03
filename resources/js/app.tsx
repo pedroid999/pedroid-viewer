@@ -14,3 +14,7 @@ if (import.meta.env.DEV && typeof document !== 'undefined') {
         router.reload();
     });
 }
+
+if (import.meta.env.PROD && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js'));
+}

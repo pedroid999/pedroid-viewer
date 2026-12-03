@@ -1,0 +1,25 @@
+{
+    "id": "/",
+    "name": "pedroid-viewer",
+    "short_name": "pedroid",
+    "description": "Read, edit and save local Markdown files.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#fafaf9",
+    "theme_color": "#1c1917",
+    "icons": [
+        { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "file_handlers": [
+        {
+            "action": "/",
+            "accept": { "text/markdown": [".md", ".markdown"] },
+            "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }],
+            "launch_type": "multiple-clients"
+        }
+    ],
+    "launch_handler": { "client_mode": "navigate-new" }
+}

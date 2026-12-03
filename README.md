@@ -1,34 +1,74 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# pedroid-viewer
 
-## About Laravel
+Open any local Markdown file and start reading it right away: formatted, comfortable, light or dark. Edit it and save it back to the same file. Turn a rough draft into a structured prompt for Claude Code.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+Your documents never leave your Mac: the app reads and saves them in the browser, and the server never receives a file or a path.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Install
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**You need:** macOS and Chrome (or Edge). On an Intel Mac you also need [Git](https://git-scm.com), [Rust](https://rustup.rs) and [Node.js 20+](https://nodejs.org), because it builds from source.
 
-## Learning Laravel
+Paste this in Terminal:
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+```sh
+curl -fsSL https://raw.githubusercontent.com/pedroid999/pedroid-viewer/main/install.sh | bash
+```
 
-## Code of Conduct
+It installs the app into `~/.pedroid-viewer`, starts it in the background (it also starts at login) and opens `http://127.0.0.1:8000`. It asks for an optional [NaN](https://cloud.nan.builders) API key; press Enter to skip it.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Then, in the browser window it opened, **install the app**: the install icon at the right of the address bar (Edge: **… → Apps → Install this site as an app**). That's it.
 
-## Security Vulnerabilities
+> Prefer to read the script first? `curl -fsSL https://raw.githubusercontent.com/pedroid999/pedroid-viewer/main/install.sh -o install.sh`, read it, then `bash install.sh`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+> **Or let an agent do it.** In Claude Code (or any coding agent), say:
+>
+> ```text
+> Install pedroid-viewer on this Mac following https://github.com/pedroid999/pedroid-viewer#install. Ask me before running the install command, never print my NaN key, and leave the browser install to me.
+> ```
 
-## License
+## Use it
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Open a Markdown file:** right-click a `.md` in Finder → **Open With** → **pedroid-viewer**. The first time, allow the app to open that file type.
+- **Double-click to open:** right-click a `.md` → **Get Info** → **Open with:** pedroid-viewer → **Change All…** (this changes your Mac's default app for `.md`; undo it the same way).
+- **Inside the app:** **Abrir archivo** (⌘O), **Editar** (⌘E), **Guardar** (⌘S) saves over the same file, and **Claro / Oscuro** switches the theme.
+- **Structure a prompt:** open the **Prompt** tab, paste a draft and press **Estructurar prompt**. Only the draft is sent, and only when you press the button.
+
+The reader keeps working when the server is stopped; the prompt structurer needs it.
+
+## Update, configure, uninstall
+
+| To | Run |
+|---|---|
+| Update | the same `curl … \| bash` command |
+| Add or change the NaN key | edit `~/.pedroid-viewer/.env` (`NAN_API_KEY`, `NAN_MODEL`), then `~/.pedroid-viewer/scripts/launch-agent.sh restart` |
+| Check that it is running | `~/.pedroid-viewer/scripts/launch-agent.sh status` |
+| See the log | `tail -f ~/Library/Logs/pedroid-viewer.log` |
+| Uninstall | `~/.pedroid-viewer/scripts/uninstall.sh`, then remove the browser app in `chrome://apps` (right-click → Remove) |
+
+**Troubleshooting**
+
+- *The page does not load:* check the status and the log above. Something else may be using port 8000.
+- *Open With does not list pedroid-viewer:* remove the browser app in `chrome://apps` and install it again from `http://127.0.0.1:8000`. Browsers register file types when the app is installed.
+- *Estructurar prompt says NaN is not configured:* add `NAN_API_KEY` as shown above. Model IDs are listed in your NaN dashboard (for example `deepseek-v4-flash`).
+
+## Development
+
+Built with [Laravel for Rust](https://laravel.com/rust/docs) + Inertia + React + Tailwind.
+
+```sh
+git clone https://github.com/pedroid999/pedroid-viewer.git && cd pedroid-viewer
+scripts/setup.sh       # installs dependencies, builds, writes .env, runs it in the background
+```
+
+For frontend work run `npm run dev` next to `cargo run` (stop the background server first with `scripts/launch-agent.sh uninstall`). `.env` needs `SESSION_DRIVER=cookie`, since there is no database.
+
+Checks:
+
+```sh
+cargo test             # NaN is faked: tests never spend quota
+cargo clippy --all-targets
+npm run types:check
+npm run check
+```
+
+Releasing: `scripts/package.sh` builds `dist/pedroid-viewer-macos-arm64.tar.gz`; attach it to a GitHub release and `install.sh` picks it up as the latest download.

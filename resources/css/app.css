@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@plugin '@tailwindcss/typography';
 
 @source '../js';
 
@@ -6,9 +7,50 @@
 @source not '../../storage';
 @source not '../../target';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+        ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji';
+    --font-serif: 'Iowan Old Style', 'Charter', 'Georgia', ui-serif, serif;
+    --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+body {
+    @apply bg-stone-50 text-stone-900 dark:bg-stone-900 dark:text-stone-100;
+}
+
+.reading :where(table) {
+    @apply block overflow-x-auto;
+}
+
+.reading :where(pre) {
+    @apply rounded-lg border border-stone-200 bg-stone-100 text-stone-800 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-200;
+}
+
+.reading :where(:not(pre) > code) {
+    @apply rounded bg-stone-200/70 px-1.5 py-0.5 font-normal dark:bg-stone-800;
+}
+
+.reading :where(:not(pre) > code)::before,
+.reading :where(:not(pre) > code)::after {
+    content: none;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
