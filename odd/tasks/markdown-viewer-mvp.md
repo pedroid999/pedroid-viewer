@@ -24,7 +24,7 @@ Assumptions: reuse the skeleton's React + Inertia + Tailwind frontend (it exists
 
 | ID | Specs | Route | Status | Evidence |
 | --- | --- | --- | --- | --- |
-| T0 | S0 | inline | done — native discovery confirmed (7 skills listed by Claude Code after symlinks) | `d964314` |
+| T0 | S0 | inline | done — native discovery confirmed (7 skills listed by Claude Code after symlinks) | `3504830` |
 | T1 | S1–S6 | inline | done in code; Finder/«Abrir con»/save-in-place pending on user's Mac | RED→GREEN `tests/viewer.rs` (2) |
 | T2 | S7–S10 | inline | done in code; real NaN call pending (needs user's key) | RED (6×404) → GREEN `tests/prompt_structures.rs` (6) |
 | T3 | S3, S11 | inline | pending (needs user's Mac) | — |
@@ -33,9 +33,9 @@ Assumptions: reuse the skeleton's React + Inertia + Tailwind frontend (it exists
 
 - **L1 (2026-12-03, user request verbatim, abridged headings kept):** "# Implementa mi MVP: editor Markdown local y estructurador de prompts … **La prioridad de pedroid-viewer es que pueda abrir cualquier Markdown local que yo elija y ponerme a leerlo enseguida: rápido, cómodo, bonito y sin pasos de más.** Editar y estructurar prompts son funciones del MVP, pero no deben estorbar al abrir un archivo para leerlo. … Usa mi flujo **Gentle-AI con ODD y RDD** … Empieza por el primer incremento; no te quedes solo en el plan." Full requirement text is quoted per section in S0–S11.
 - **L2:** Registry refresh (cache-hit) already lists all 7 `.agents/skills` as project scope. Claude Code's skill list did not include them → added per-skill relative symlinks `.claude/skills/<name> -> ../../.agents/skills/<name>`; they resolve. Native discovery only verifiable after a session restart.
-- **L3:** Repo had no git → `git init`, baseline `0a11ab3`, symlinks `d964314`, branch `feat/markdown-viewer-mvp`. RDD: on (default).
+- **L3:** Repo had no git → `git init`, baseline `5e9d1c5`, symlinks `3504830`, branch `feat/markdown-viewer-mvp`. RDD: on (default).
 - **L4:** T1 GREEN: `cargo test` 3 passed, clippy clean, `npm run check`/`types:check`/`build` pass. Browser check (Chrome, http://127.0.0.1:8000, in-app file input): reading view renders headings/GFM table/code/quote/tasks; `<script>` not executed, `javascript:` link stripped, external links `_blank`; theme toggle persists `pedroid:theme`; edit split view + live preview + dirty marker; SW active. Not verified here: install, Finder «Abrir con», double click, write permission prompt, save in place (need native macOS dialogs).
 - **L5:** Skeleton uses `SESSION_DRIVER=database` → page 500 without DB. Docs: `cookie` driver needs no storage. Editing `.env`/`.env.example` was blocked for the agent → server started with `SESSION_DRIVER=cookie` in the process env; user must set it in `.env`.
-- **L6:** T1 commit `b3ada4d`; RDD assess: risk medium, review_due false (`under_budget`) → pending in slice.
+- **L6:** T1 commit `a950a73`; RDD assess: risk medium, review_due false (`under_budget`) → pending in slice.
 - **L7:** T2 RED: 6 tests failed with 404. GREEN: `cargo test` 9 passed; clippy clean; `npm run check`/`types:check`/`build` pass. Endpoint `POST /prompt-structures` (web group, CSRF), `Draft { draft: required, max_length(20000) }`, config `Nan` section without `Debug` (key never formatted), errors → 503 not configured / 504 unreachable / 502 status or bad body, each with a Spanish message; draft kept client-side (state + localStorage). Browser: blank draft → client message; same-origin fetch with CSRF meta → 422 from server, NaN not called. No real NaN call made (no quota spent).
 - **L8:** T2 raised to high risk by parent (credentials, item 2). Independent read-only verifier: 7/7 PASS (key never in frontend/repo/logs, no document or path sent, no path-reading endpoint, validation before NaN, CSRF, `cargo test` 9 passed); 0 blockers; advisories: no dedicated timeout test (documented as `Error::Connection`), 422 messages in English, cached page may send stale CSRF (handled by 419 message). Parent spot check: `cargo test --test prompt_structures` → 6 passed.
