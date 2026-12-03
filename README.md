@@ -1,34 +1,52 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# pedroid-viewer
 
-## About Laravel
+Open any local Markdown file and start reading it right away: formatted, comfortable, light or dark. Edit it and save it back to the same file. Turn a rough draft into a structured prompt for Claude Code.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+Built with [Laravel for Rust](https://laravel.com/rust/docs) + Inertia + React. Documents never leave the browser: the server never receives a local path or file contents.
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+## Run it
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+```sh
+npm install
+npm run build          # build the assets the installed app uses
+cargo run              # serves http://127.0.0.1:8000
+```
 
-## Learning Laravel
+`.env` must contain `SESSION_DRIVER=cookie`: the MVP has no database.
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+For frontend work use `npm run dev` instead (Vite hot reload). Install the app from a `npm run build` + `cargo run` session so the installed app always loads built assets from the same origin.
 
-## Code of Conduct
+## Install the app (macOS, Chrome or Edge)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. Open `http://127.0.0.1:8000` in Chrome or Edge. Always use this exact origin: the installed app, its file permissions and its theme belong to it.
+2. Install it: the install icon in the address bar, or **⋮ → Cast, save and share → Install page as app** (Edge: **… → Apps → Install this site as an app**).
+3. The browser creates `pedroid-viewer.app` (Chrome: `~/Applications/Chrome Apps.localized/`).
 
-## Security Vulnerabilities
+The server must be running the first time you open the app. Afterwards a service worker caches the reader, so it also opens when the server is down; only the prompt structurer needs the server.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Open Markdown files from Finder
 
-## License
+The manifest registers `.md` and `.markdown` through `file_handlers`; the app receives the file through `launchQueue` and asks for write permission when you save.
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Try it without changing defaults:** right-click a `.md` → **Open With** → `pedroid-viewer`. The first time, the browser asks whether the app may open that file type; allow it.
+- **Make double-click open it:** right-click a `.md` → **Get Info** → **Open with:** `pedroid-viewer` → **Change All…**. This changes your Mac's default app for `.md`, so it is a choice only you make; undo it the same way.
+- **Inside the app:** **Abrir archivo** (⌘O) opens the system picker.
+
+Shortcuts: ⌘O open, ⌘E read/edit, ⌘S save in place.
+
+### If Finder cannot hand the file to the app
+
+The in-app picker keeps working, but it does not cover double-click. Fallback options:
+
+- Remove the app (`chrome://apps` → right-click → Remove) and reinstall it from `http://127.0.0.1:8000`, then repeat **Open With**: file handlers are registered at install time.
+- A local launcher: a tiny native wrapper (for example a Tauri app) registered as the `.md` handler that loads the same page. It is not part of the MVP.
+
+## Checks
+
+```sh
+cargo test
+cargo clippy --all-targets
+npm run types:check
+npm run check
+npm run build
+```
