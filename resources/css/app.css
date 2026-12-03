@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/typography';
+@import './github-markdown.css';
 
 @source '../js';
 
@@ -26,24 +26,47 @@ html.dark {
 }
 
 body {
-    @apply bg-stone-50 text-stone-900 dark:bg-stone-900 dark:text-stone-100;
+    @apply bg-white text-stone-900 dark:bg-[#1e1f22] dark:text-stone-100;
 }
 
-.reading :where(table) {
-    @apply block overflow-x-auto;
+/* Matches IntelliJ's Markdown preview: GitHub styles on the editor background, without
+   GitHub's striped table rows and heading rules. */
+.markdown-body,
+.dark .markdown-body {
+    background-color: transparent;
 }
 
-.reading :where(pre) {
-    @apply rounded-lg border border-stone-200 bg-stone-100 text-stone-800 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-200;
+/* Tailwind's preflight removes list markers; GitHub relies on the browser defaults. */
+.markdown-body ul {
+    list-style-type: disc;
 }
 
-.reading :where(:not(pre) > code) {
-    @apply rounded bg-stone-200/70 px-1.5 py-0.5 font-normal dark:bg-stone-800;
+.markdown-body ol {
+    list-style-type: decimal;
 }
 
-.reading :where(:not(pre) > code)::before,
-.reading :where(:not(pre) > code)::after {
-    content: none;
+.markdown-body ul ul,
+.markdown-body ol ul {
+    list-style-type: circle;
+}
+
+.markdown-body ul ul ul,
+.markdown-body ol ul ul {
+    list-style-type: square;
+}
+
+.markdown-body table tr,
+.markdown-body table tr:nth-child(2n),
+.dark .markdown-body table tr,
+.dark .markdown-body table tr:nth-child(2n) {
+    background-color: transparent;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.dark .markdown-body h1,
+.dark .markdown-body h2 {
+    border-bottom: 0;
 }
 
 @keyframes fade-in {
