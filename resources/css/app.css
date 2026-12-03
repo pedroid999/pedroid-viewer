@@ -62,6 +62,13 @@ body {
     background-color: transparent;
 }
 
+/* Code blocks keep GitHub's block background; highlight.js only colors the tokens. */
+.markdown-body pre code.hljs,
+.dark .markdown-body pre code.hljs {
+    padding: 0;
+    background: transparent;
+}
+
 .markdown-body h1,
 .markdown-body h2,
 .dark .markdown-body h1,

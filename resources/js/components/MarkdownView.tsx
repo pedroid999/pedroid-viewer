@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
+import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
 export default function MarkdownView({ source, className = '' }: Props) {
     return (
         <article className={`markdown-body px-8 py-6 ${className}`}>
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+            <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={components}>
                 {source}
             </ReactMarkdown>
         </article>
