@@ -2,148 +2,73 @@
 
 Open any local Markdown file and start reading it right away: formatted, comfortable, light or dark. Edit it and save it back to the same file. Turn a rough draft into a structured prompt for Claude Code.
 
-Built with [Laravel for Rust](https://laravel.com/rust/docs) + Inertia + React. Documents never leave the browser: the server never receives a local path or file contents.
+Your documents never leave your Mac: the app reads and saves them in the browser, and the server never receives a file or a path.
 
-## Use it locally (macOS, step by step)
+## Install
 
-This sets pedroid-viewer up as an everyday app: a release build that starts in the background at login, and a browser-installed app that opens `.md` files from Finder.
+**You need:** macOS and Chrome (or Edge). On an Intel Mac you also need [Git](https://git-scm.com), [Rust](https://rustup.rs) and [Node.js 20+](https://nodejs.org), because it builds from source.
 
-> **Let an agent do it.** Open this repository in Claude Code (or any coding agent) and say:
+Paste this in Terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/pedroid999/pedroid-viewer/main/install.sh | bash
+```
+
+It installs the app into `~/.pedroid-viewer`, starts it in the background (it also starts at login) and opens `http://127.0.0.1:8000`. It asks for an optional [NaN](https://cloud.nan.builders) API key; press Enter to skip it.
+
+Then, in the browser window it opened, **install the app**: the install icon at the right of the address bar (Edge: **… → Apps → Install this site as an app**). That's it.
+
+> Prefer to read the script first? `curl -fsSL https://raw.githubusercontent.com/pedroid999/pedroid-viewer/main/install.sh -o install.sh`, read it, then `bash install.sh`.
+
+> **Or let an agent do it.** In Claude Code (or any coding agent), say:
 >
 > ```text
-> Read README.md and follow "Use it locally" to set pedroid-viewer up on this Mac (run scripts/setup.sh, or the steps by hand if it fails). Stop and ask me for NAN_API_KEY and NAN_MODEL, never print the key, and leave the Chrome install and the Finder default to me.
+> Install pedroid-viewer on this Mac following https://github.com/pedroid999/pedroid-viewer#install. Ask me before running the install command, never print my NaN key, and leave the browser install to me.
 > ```
 
-You need [Rust](https://rustup.rs), Node.js 20+ and Chrome or Edge.
+## Use it
 
-### One command
+- **Open a Markdown file:** right-click a `.md` in Finder → **Open With** → **pedroid-viewer**. The first time, allow the app to open that file type.
+- **Double-click to open:** right-click a `.md` → **Get Info** → **Open with:** pedroid-viewer → **Change All…** (this changes your Mac's default app for `.md`; undo it the same way).
+- **Inside the app:** **Abrir archivo** (⌘O), **Editar** (⌘E), **Guardar** (⌘S) saves over the same file, and **Claro / Oscuro** switches the theme.
+- **Structure a prompt:** open the **Prompt** tab, paste a draft and press **Estructurar prompt**. Only the draft is sent, and only when you press the button.
 
-```sh
-git clone <this-repo-url> pedroid-viewer && cd pedroid-viewer
-scripts/setup.sh
-```
+The reader keeps working when the server is stopped; the prompt structurer needs it.
 
-It checks the requirements, installs dependencies, creates `.env` (setting `SESSION_DRIVER=cookie` and asking for `NAN_API_KEY` / `NAN_MODEL` without echoing the key; press Enter to skip), builds, starts the background server and opens `http://127.0.0.1:8000`. The only thing left is installing the app from the browser (step 5 below). Run it again any time to update after pulling changes.
+## Update, configure, uninstall
 
-### Step by step
-
-The same, by hand:
-
-1. **Get the code and its dependencies**
-
-   ```sh
-   git clone <this-repo-url> pedroid-viewer && cd pedroid-viewer
-   npm install
-   ```
-
-2. **Create `.env`**
-
-   ```sh
-   cargo run -- key:generate   # creates .env from .env.example with a fresh APP_KEY
-   ```
-
-   Then edit `.env` so it contains:
-
-   ```ini
-   SESSION_DRIVER=cookie        # the app has no database
-   NAN_API_KEY=your-key         # only for the prompt structurer; never commit it
-   NAN_MODEL=deepseek-v4-flash  # a model ID listed in your NaN dashboard
-   ```
-
-   Do not set `SERVER_HOST=0.0.0.0`: the default `127.0.0.1` keeps the server reachable only from your Mac.
-
-3. **Build once**
-
-   ```sh
-   npm run build
-   cargo build --release        # a few minutes the first time
-   ```
-
-4. **Keep the server running in the background**
-
-   ```sh
-   scripts/launch-agent.sh install
-   ```
-
-   This writes a LaunchAgent (`~/Library/LaunchAgents/com.pedroid.viewer.plist`) that starts the release binary at login and restarts it if it stops. Check it with `scripts/launch-agent.sh status`. Open `http://127.0.0.1:8000`: you should see **Abrir archivo**.
-
-5. **Install the app** from `http://127.0.0.1:8000` in Chrome or Edge, as described in [Install the app](#install-the-app-macos-chrome-or-edge). From then on, open it from the Dock, Launchpad or Spotlight like any other app.
-
-6. **Open Markdown from Finder**: right-click a `.md` → **Open With** → `pedroid-viewer`. To make double-click use it, see [Open Markdown files from Finder](#open-markdown-files-from-finder).
-
-**After pulling changes**, rebuild and restart:
-
-```sh
-npm run build && cargo build --release && scripts/launch-agent.sh restart
-```
-
-| Task | Command |
+| To | Run |
 |---|---|
-| Status | `scripts/launch-agent.sh status` |
-| Logs | `tail -f ~/Library/Logs/pedroid-viewer.log` |
-| Restart | `scripts/launch-agent.sh restart` |
-| Remove | `scripts/launch-agent.sh uninstall` |
+| Update | the same `curl … \| bash` command |
+| Add or change the NaN key | edit `~/.pedroid-viewer/.env` (`NAN_API_KEY`, `NAN_MODEL`), then `~/.pedroid-viewer/scripts/launch-agent.sh restart` |
+| Check that it is running | `~/.pedroid-viewer/scripts/launch-agent.sh status` |
+| See the log | `tail -f ~/Library/Logs/pedroid-viewer.log` |
+| Uninstall | `~/.pedroid-viewer/scripts/uninstall.sh`, then remove the browser app in `chrome://apps` (right-click → Remove) |
 
-The LaunchAgent stores the absolute path of this folder: if you move the folder, run `scripts/launch-agent.sh install` again.
+**Troubleshooting**
 
-## Run it for development
+- *The page does not load:* check the status and the log above. Something else may be using port 8000.
+- *Open With does not list pedroid-viewer:* remove the browser app in `chrome://apps` and install it again from `http://127.0.0.1:8000`. Browsers register file types when the app is installed.
+- *Estructurar prompt says NaN is not configured:* add `NAN_API_KEY` as shown above. Model IDs are listed in your NaN dashboard (for example `deepseek-v4-flash`).
 
-```sh
-npm install
-npm run build          # build the assets the installed app uses
-cargo run              # serves http://127.0.0.1:8000
-```
+## Development
 
-`.env` must contain `SESSION_DRIVER=cookie`: the MVP has no database.
-
-For frontend work use `npm run dev` instead (Vite hot reload). Install the app from a `npm run build` + `cargo run` session so the installed app always loads built assets from the same origin.
-
-## Install the app (macOS, Chrome or Edge)
-
-1. Open `http://127.0.0.1:8000` in Chrome or Edge. Always use this exact origin: the installed app, its file permissions and its theme belong to it.
-2. Install it: the install icon in the address bar, or **⋮ → Cast, save and share → Install page as app** (Edge: **… → Apps → Install this site as an app**).
-3. The browser creates `pedroid-viewer.app` (Chrome: `~/Applications/Chrome Apps.localized/`).
-
-The server must be running the first time you open the app. Afterwards a service worker caches the reader, so it also opens when the server is down; only the prompt structurer needs the server.
-
-## Open Markdown files from Finder
-
-The manifest registers `.md` and `.markdown` through `file_handlers`; the app receives the file through `launchQueue` and asks for write permission when you save.
-
-- **Try it without changing defaults:** right-click a `.md` → **Open With** → `pedroid-viewer`. The first time, the browser asks whether the app may open that file type; allow it.
-- **Make double-click open it:** right-click a `.md` → **Get Info** → **Open with:** `pedroid-viewer` → **Change All…**. This changes your Mac's default app for `.md`, so it is a choice only you make; undo it the same way.
-- **Inside the app:** **Abrir archivo** (⌘O) opens the system picker.
-
-Shortcuts: ⌘O open, ⌘E read/edit, ⌘S save in place.
-
-### If Finder cannot hand the file to the app
-
-The in-app picker keeps working, but it does not cover double-click. Fallback options:
-
-- Remove the app (`chrome://apps` → right-click → Remove) and reinstall it from `http://127.0.0.1:8000`, then repeat **Open With**: file handlers are registered at install time.
-- A local launcher: a tiny native wrapper (for example a Tauri app) registered as the `.md` handler that loads the same page. It is not part of the MVP.
-
-## Structure a prompt
-
-Open the **Prompt** tab, write or paste a draft and press **Estructurar prompt**. Only the draft is sent, only on that click; the open document never leaves the browser. The result is editable Markdown with objective, context, constraints, deliverables, acceptance criteria and open questions, ready to copy.
-
-Configure the server in `.env` (never in the frontend or the repository):
-
-```ini
-NAN_API_KEY=...
-NAN_MODEL=...
-# optional, seconds
-NAN_TIMEOUT=60
-```
-
-Drafts are limited to 20,000 characters. Tests fake NaN, so `cargo test` never spends quota.
-
-## Checks
+Built with [Laravel for Rust](https://laravel.com/rust/docs) + Inertia + React + Tailwind.
 
 ```sh
-cargo test
+git clone https://github.com/pedroid999/pedroid-viewer.git && cd pedroid-viewer
+scripts/setup.sh       # installs dependencies, builds, writes .env, runs it in the background
+```
+
+For frontend work run `npm run dev` next to `cargo run` (stop the background server first with `scripts/launch-agent.sh uninstall`). `.env` needs `SESSION_DRIVER=cookie`, since there is no database.
+
+Checks:
+
+```sh
+cargo test             # NaN is faked: tests never spend quota
 cargo clippy --all-targets
 npm run types:check
 npm run check
-npm run build
 ```
+
+Releasing: `scripts/package.sh` builds `dist/pedroid-viewer-macos-arm64.tar.gz`; attach it to a GitHub release and `install.sh` picks it up as the latest download.

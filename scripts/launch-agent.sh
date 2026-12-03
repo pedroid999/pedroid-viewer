@@ -5,15 +5,25 @@ set -euo pipefail
 
 label="com.pedroid.viewer"
 app_dir="$(cd "$(dirname "$0")/.." && pwd)"
-binary="$app_dir/target/release/pedroid-viewer"
+binary="$app_dir/pedroid-viewer"
+[[ -x "$binary" ]] || binary="$app_dir/target/release/pedroid-viewer"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 log="$HOME/Library/Logs/pedroid-viewer.log"
 domain="gui/$(id -u)"
 
+# bootout returns before the job is gone; bootstrapping too early fails with error 5.
+stop_agent() {
+    launchctl bootout "$domain/$label" 2>/dev/null || true
+    for _ in $(seq 1 20); do
+        launchctl print "$domain/$label" >/dev/null 2>&1 || return 0
+        sleep 0.25
+    done
+}
+
 install() {
     [[ -x "$binary" ]] || { echo "Missing $binary. Run: npm run build && cargo build --release" >&2; exit 1; }
     [[ -d "$app_dir/public/build" ]] || { echo "Missing public/build. Run: npm run build" >&2; exit 1; }
-    [[ -f "$app_dir/.env" ]] || { echo "Missing .env. See README → Use it locally." >&2; exit 1; }
+    [[ -f "$app_dir/.env" ]] || { echo "Missing .env. Run scripts/configure.sh." >&2; exit 1; }
 
     mkdir -p "$(dirname "$plist")" "$(dirname "$log")"
     cat > "$plist" <<EOF
@@ -33,13 +43,13 @@ install() {
 </plist>
 EOF
     plutil -lint "$plist" >/dev/null
-    launchctl bootout "$domain/$label" 2>/dev/null || true
+    stop_agent
     launchctl bootstrap "$domain" "$plist"
     echo "Installed. The server starts at login; logs: $log"
 }
 
 uninstall() {
-    launchctl bootout "$domain/$label" 2>/dev/null || true
+    stop_agent
     rm -f "$plist"
     echo "Uninstalled."
 }
