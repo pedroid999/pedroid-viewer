@@ -55,11 +55,16 @@ export default function PromptStructurer() {
     };
 
     return (
-        <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 py-6 lg:grid-cols-2">
-            <section className="flex flex-col gap-3">
-                <label htmlFor="prompt-draft" className="text-sm font-medium">
-                    Borrador
-                </label>
+        <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-4 py-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr_auto]">
+            <section className="grid grid-rows-[auto_1fr_auto] gap-3 lg:row-span-3 lg:grid-rows-subgrid">
+                <div className="flex h-8 items-center justify-between">
+                    <label htmlFor="prompt-draft" className="text-sm font-medium">
+                        Borrador
+                    </label>
+                    <span className="text-xs text-stone-500 tabular-nums dark:text-stone-400">
+                        {draft.length.toLocaleString('es')} / {maxLength.toLocaleString('es')}
+                    </span>
+                </div>
                 <textarea
                     id="prompt-draft"
                     value={draft}
@@ -68,45 +73,37 @@ export default function PromptStructurer() {
                     placeholder="Escribe o pega aquí tu borrador…"
                     className={textareaClass}
                 />
-                <div className="flex items-center gap-3">
-                    <button
-                        type="button"
-                        onClick={() => void submit()}
-                        disabled={busy}
-                        className="rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-stone-700 disabled:opacity-50 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
-                    >
-                        {busy ? 'Estructurando…' : 'Estructurar prompt'}
-                    </button>
-                    <span className="text-xs text-stone-500 dark:text-stone-400">
-                        {draft.length.toLocaleString('es')} / {maxLength.toLocaleString('es')}
-                    </span>
+                <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={() => void submit()}
+                            disabled={busy}
+                            className="shrink-0 rounded-xl bg-stone-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-stone-700 disabled:opacity-50 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+                        >
+                            {busy ? 'Estructurando…' : 'Estructurar prompt'}
+                        </button>
+                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                            Solo se envía este borrador, al pulsar el botón. El archivo abierto nunca sale del
+                            navegador.
+                        </p>
+                    </div>
+                    {error && (
+                        <p
+                            role="alert"
+                            className="rounded-lg bg-red-100 px-3 py-2 text-sm text-red-900 dark:bg-red-950 dark:text-red-200"
+                        >
+                            {error}
+                        </p>
+                    )}
                 </div>
-                {error && (
-                    <p
-                        role="alert"
-                        className="rounded-lg bg-red-100 px-3 py-2 text-sm text-red-900 dark:bg-red-950 dark:text-red-200"
-                    >
-                        {error}
-                    </p>
-                )}
-                <p className="text-xs text-stone-500 dark:text-stone-400">
-                    Solo se envía este borrador, y solo al pulsar el botón. El archivo abierto nunca sale del navegador.
-                </p>
             </section>
 
-            <section className="flex flex-col gap-3">
-                <div className="flex items-center justify-between">
+            <section className="grid grid-rows-[auto_1fr_auto] gap-3 lg:row-span-3 lg:grid-rows-subgrid">
+                <div className="flex h-8 items-center">
                     <label htmlFor="prompt-output" className="text-sm font-medium">
                         Prompt estructurado (Markdown)
                     </label>
-                    <button
-                        type="button"
-                        onClick={() => void copy()}
-                        disabled={prompt === ''}
-                        className="rounded-lg px-2.5 py-1 text-sm text-stone-700 hover:bg-stone-200 disabled:opacity-40 dark:text-stone-300 dark:hover:bg-stone-800"
-                    >
-                        {copied ? 'Copiado' : 'Copiar'}
-                    </button>
                 </div>
                 <textarea
                     id="prompt-output"
@@ -115,10 +112,21 @@ export default function PromptStructurer() {
                     placeholder="Objetivo, contexto, restricciones, entregables, criterios de aceptación y preguntas abiertas aparecerán aquí."
                     className={textareaClass}
                 />
+                <div className="flex items-center gap-3">
+                    <button
+                        type="button"
+                        onClick={() => void copy()}
+                        disabled={prompt === ''}
+                        className="shrink-0 rounded-xl border border-stone-300 px-4 py-2 text-sm font-medium text-stone-800 hover:bg-stone-100 disabled:opacity-40 dark:border-stone-700 dark:text-stone-200 dark:hover:bg-stone-800"
+                    >
+                        {copied ? 'Copiado' : 'Copiar'}
+                    </button>
+                    <p className="text-xs text-stone-500 dark:text-stone-400">Puedes editarlo antes de copiarlo.</p>
+                </div>
             </section>
         </div>
     );
 }
 
 const textareaClass =
-    'min-h-[50vh] flex-1 resize-none rounded-xl border border-stone-200 bg-white p-4 font-mono text-sm leading-relaxed text-stone-900 outline-none focus:border-stone-400 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:focus:border-stone-500';
+    'h-full min-h-[50vh] w-full resize-none rounded-xl border border-stone-200 bg-white p-4 font-mono text-sm leading-relaxed text-stone-900 outline-none focus:border-stone-400 dark:border-stone-700 dark:bg-stone-950 dark:text-stone-100 dark:focus:border-stone-500';
